@@ -1,0 +1,83 @@
+{
+    "name": "webrek/sat-69b",
+    "description": "Check Mexican RFCs against the SAT's article 69-B blacklist of simulated-operations taxpayers (EFOS/EDOS). Framework-agnostic core with an optional Laravel bridge.",
+    "keywords": [
+        "php",
+        "mexico",
+        "sat",
+        "69-b",
+        "efos",
+        "edos",
+        "rfc",
+        "compliance",
+        "blacklist",
+        "laravel"
+    ],
+    "homepage": "https://github.com/webrek/sat-69b",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Victor Hernandez",
+            "email": "victor@arturohernandez.com.mx"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/webrek/sat-69b/issues",
+        "source": "https://github.com/webrek/sat-69b",
+        "security": "https://github.com/webrek/sat-69b/security/advisories/new"
+    },
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "illuminate/console": "^12.0 || ^13.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/http": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "infection/infection": "^0.29",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "suggest": {
+        "illuminate/contracts": "To use the Laravel bridge (service provider, cached SAT download, facade, commands)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Webrek\\Sat69b\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Webrek\\Sat69b\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Webrek\\Sat69b\\Laravel\\Sat69bServiceProvider"
+            ],
+            "aliases": {
+                "Sat69b": "Webrek\\Sat69b\\Laravel\\Facades\\Sat69b"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse --memory-limit=512M",
+        "pint": "pint",
+        "pint:check": "pint --test"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

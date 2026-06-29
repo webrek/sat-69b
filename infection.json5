@@ -1,0 +1,22 @@
+{
+    "$schema": "vendor/infection/infection/resources/schema.json",
+    "source": {
+        "directories": ["src"],
+        "excludes": [
+            "Laravel/Sat69bServiceProvider.php",
+            "Laravel/CachedListado.php",
+            "Laravel/Facades/Sat69b.php",
+            "Laravel/Console/SyncCommand.php",
+            "Laravel/Console/CheckCommand.php"
+        ]
+    },
+    "mutators": {
+        "@default": true,
+        "ProtectedVisibility": false
+    },
+    "minMsi": 80,
+    "minCoveredMsi": 80,
+    "logs": {
+        "text": ".infection/infection.log"
+    }
+}
