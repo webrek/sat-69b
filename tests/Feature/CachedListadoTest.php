@@ -25,7 +25,9 @@ class CachedListadoTest extends TestCase
     public function test_it_serves_from_cache_without_downloading(): void
     {
         Cache::put('sat-69b.listado', [
-            ['rfc' => 'AAA010101AA1', 'nombre' => 'Fantasma SA', 'status' => 'definitivo'],
+            'format' => 1,
+            'fetched_at' => now()->getTimestamp(),
+            'entries' => [['rfc' => 'AAA010101AA1', 'nombre' => 'Fantasma SA', 'status' => 'definitivo']],
         ], 86400);
 
         Http::fake();

@@ -10,6 +10,7 @@ use Webrek\Sat69b\Checker;
  * @method static bool isListed(string $rfc)
  * @method static bool isBlacklisted(string $rfc)
  * @method static \Webrek\Sat69b\Contracts\Listado listado()
+ * @method static \Webrek\Sat69b\SyncStatus|null syncStatus()
  *
  * @see Checker
  */

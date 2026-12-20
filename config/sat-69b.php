@@ -12,7 +12,11 @@ return [
     |
     */
 
-    'url' => env('SAT_69B_URL', 'http://omawww.sat.gob.mx/cifras_sat/Documents/Listado_Completo_69-B.csv'),
+    'url' => env('SAT_69B_URL', 'https://wu1agsprosta001.blob.core.windows.net/agsc-publicaciones/Datos_abiertos/Documents_AGAFF/Listado_completo_69-B.csv'),
+
+    // A recognized header with no data rows is structurally valid, but should
+    // replace a known list only when explicitly allowed by the application.
+    'allow_empty' => false,
 
     /*
     |--------------------------------------------------------------------------
@@ -21,7 +25,8 @@ return [
     |
     | The parsed listing is cached so checks don't download it every time. Run
     | `sat69b:sync` (e.g. daily) to refresh it; `ttl` is the fallback lifetime
-    | in seconds.
+    | in seconds. The last validated snapshot remains cached after that time;
+    | an expired snapshot triggers a refresh and is never silently served.
     |
     */
 

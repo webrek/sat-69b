@@ -59,4 +59,19 @@ class CheckerTest extends TestCase
         $this->assertTrue($checker->isBlacklisted('  aaa-010101-aa1 '));
         $this->assertNotNull($checker->check('aaa010101aa1'));
     }
+
+    public function test_rfc_normalization_preserves_enye_in_lookups(): void
+    {
+        $checker = new Checker(new InMemoryListado([
+            new Contribuyente('ÑA&010101AA1', 'Compañía', Status::Definitivo),
+        ]));
+
+        $this->assertTrue($checker->isBlacklisted(' ña&-010101-aa1 '));
+        $this->assertSame('Compañía', $checker->check('ña&010101aa1')?->nombre);
+    }
+
+    public function test_sync_status_is_optional_for_listado_implementations(): void
+    {
+        $this->assertNull($this->checker()->syncStatus());
+    }
 }

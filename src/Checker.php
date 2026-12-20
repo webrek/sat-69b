@@ -3,6 +3,7 @@
 namespace Webrek\Sat69b;
 
 use Webrek\Sat69b\Contracts\Listado;
+use Webrek\Sat69b\Contracts\ObservableListado;
 
 /**
  * Answers the practical questions about an RFC against the 69-B listing.
@@ -41,5 +42,10 @@ final class Checker
     public function listado(): Listado
     {
         return $this->listado;
+    }
+
+    public function syncStatus(): ?SyncStatus
+    {
+        return $this->listado instanceof ObservableListado ? $this->listado->syncStatus() : null;
     }
 }

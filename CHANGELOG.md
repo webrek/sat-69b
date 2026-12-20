@@ -6,6 +6,18 @@ adhiere a [Versionado Semántico](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Reject missing CSV headers, malformed rows and unrecognized situations instead of caching an empty or partial listing. A header-only document is explicitly empty; replacing a cached listing with it requires `allow_empty`.
+- Retain the last validated cache snapshot on refresh failure, apply freshness to long-lived instances, and throw when an expired snapshot cannot refresh.
+- Declare `ext-mbstring` as a runtime requirement and support Windows-1252 CSV input and quoted multiline fields.
+- Use the HTTPS listing linked by the current SAT open-data page; reject cleartext source URLs and HTTPS-to-HTTP redirects without disabling certificate verification.
+
+### Added
+
+- Optional `ObservableListado` / `SyncStatus` diagnostics with fetch time, last attempt, staleness and last error class.
+- Upgrade notes for the timestamped cache format and stricter parser behavior.
+
 ## [1.0.0] - 2026-06-29
 
 ### Added

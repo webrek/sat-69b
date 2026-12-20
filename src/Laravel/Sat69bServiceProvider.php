@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Support\ServiceProvider;
 use Webrek\Sat69b\Checker;
 use Webrek\Sat69b\Contracts\Listado;
+use Webrek\Sat69b\Contracts\ObservableListado;
 use Webrek\Sat69b\Contracts\RefreshableListado;
 use Webrek\Sat69b\CsvParser;
 use Webrek\Sat69b\Laravel\Console\CheckCommand;
@@ -31,10 +32,12 @@ class Sat69bServiceProvider extends ServiceProvider
                 (string) $config->get('sat-69b.cache.key', 'sat-69b.listado'),
                 (int) $config->get('sat-69b.cache.ttl', 86400),
                 (int) $config->get('sat-69b.http.timeout', 60),
+                (bool) $config->get('sat-69b.allow_empty', false),
             );
         });
 
         $this->app->alias(RefreshableListado::class, Listado::class);
+        $this->app->alias(RefreshableListado::class, ObservableListado::class);
 
         $this->app->singleton(Checker::class, fn (Application $app): Checker => new Checker($app->make(Listado::class)));
         $this->app->singleton('sat69b', fn (Application $app): Checker => $app->make(Checker::class));
