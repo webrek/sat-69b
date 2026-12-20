@@ -79,6 +79,23 @@ class CsvParserTest extends TestCase
         $this->assertSame('Fantasma SA', $entries[0]->nombre);
     }
 
+    public function test_a_listing_without_the_optional_name_column_is_valid(): void
+    {
+        $entries = (new CsvParser)->parse("RFC,Situación\nAAA010101AA1,Definitivo");
+
+        $this->assertCount(1, $entries);
+        $this->assertSame('AAA010101AA1', $entries[0]->rfc);
+        $this->assertSame('', $entries[0]->nombre);
+        $this->assertSame(Status::Definitivo, $entries[0]->status);
+    }
+
+    public function test_lowercase_rfc_preserves_enye_when_uppercased(): void
+    {
+        $entries = (new CsvParser)->parse("RFC,Nombre,Situación\nña&010101aa1,Compañía,Definitivo");
+
+        $this->assertSame('ÑA&010101AA1', $entries[0]->rfc);
+    }
+
     public function test_it_rejects_a_document_containing_invalid_rows_instead_of_returning_a_partial_list(): void
     {
         $csv = implode("\n", [

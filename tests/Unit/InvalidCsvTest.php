@@ -15,6 +15,7 @@ class InvalidCsvTest extends TestCase
             [''],
             ["solo preámbulo\nsin encabezado real\n"],
             ['<html>Service temporarily unavailable</html>'],
+            ['RFC,Nombre'],
             ["RFC,Nombre\nAAA010101AA1,Fixture"],
             ["RFC,Nombre,Situación\nAAA010101AA1,Fixture"],
             ["RFC,Nombre,Situación\n,Fixture,Definitivo"],
@@ -34,6 +35,21 @@ class InvalidCsvTest extends TestCase
         $entries = (new CsvParser)->parse("RFC,Nombre,Situación\nAAA010101AA1,\"Fixture\nCompany\",Definitivo");
         $this->assertCount(1, $entries);
         $this->assertSame("Fixture\nCompany", $entries[0]->nombre);
+    }
+
+    public function test_a_truncated_name_column_rejects_the_listing_and_identifies_the_row(): void
+    {
+        $csv = implode("\n", [
+            'Listado completo de contribuyentes',
+            'RFC,Situación,Nombre',
+            'AAA010101AA1,Presunto,Fixture',
+            'BBB020202BB2,Definitivo',
+        ]);
+
+        $this->expectException(InvalidListadoException::class);
+        $this->expectExceptionMessage('Invalid listing data at CSV row 4.');
+
+        (new CsvParser)->parse($csv);
     }
 
     public function test_windows_1252_input_is_normalized_to_utf8(): void
