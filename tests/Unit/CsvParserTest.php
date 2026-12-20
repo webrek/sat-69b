@@ -4,6 +4,7 @@ namespace Webrek\Sat69b\Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use Webrek\Sat69b\CsvParser;
+use Webrek\Sat69b\Exceptions\InvalidListadoException;
 use Webrek\Sat69b\Status;
 
 class CsvParserTest extends TestCase
@@ -41,10 +42,9 @@ class CsvParserTest extends TestCase
         $this->assertSame(Status::SentenciaFavorable, $byRfc['DDD040404DD4']);
     }
 
-    public function test_empty_input_yields_no_entries(): void
+    public function test_a_header_only_document_is_an_explicit_empty_list(): void
     {
-        $this->assertSame([], (new CsvParser)->parse(''));
-        $this->assertSame([], (new CsvParser)->parse("solo preámbulo\nsin encabezado real\n"));
+        $this->assertSame([], (new CsvParser)->parse('RFC,Nombre,Situación'));
     }
 
     public function test_it_strips_a_byte_order_mark(): void
@@ -79,18 +79,15 @@ class CsvParserTest extends TestCase
         $this->assertSame('Fantasma SA', $entries[0]->nombre);
     }
 
-    public function test_it_skips_rows_with_no_rfc_or_unknown_situacion(): void
+    public function test_it_rejects_a_document_containing_invalid_rows_instead_of_returning_a_partial_list(): void
     {
         $csv = implode("\n", [
             'RFC,Nombre del Contribuyente,Situación del contribuyente',
-            ',Sin RFC,Definitivo',                 // no RFC -> skipped
-            'BBB020202BB2,Rara,En proceso',        // unknown situación -> skipped
-            'AAA010101AA1,Buena,Presunto',         // kept
+            'AAA010101AA1,Buena,Presunto',
+            'BBB020202BB2,Rara,En proceso',
         ]);
 
-        $entries = (new CsvParser)->parse($csv);
-
-        $this->assertCount(1, $entries);
-        $this->assertSame('AAA010101AA1', $entries[0]->rfc);
+        $this->expectException(InvalidListadoException::class);
+        (new CsvParser)->parse($csv);
     }
 }

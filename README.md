@@ -9,7 +9,7 @@ Verifica RFCs contra la **lista del artículo 69-B del SAT** — los contribuyen
 que el SAT señala por facturar operaciones simuladas (EFOS/EDOS). Útil para
 tamizar proveedores y clientes antes de deducir o acreditar sus comprobantes.
 
-Un **núcleo independiente de framework** (solo PHP) con un **puente opcional para
+Un **núcleo independiente de framework** (PHP + mbstring) con un **puente opcional para
 Laravel** que descarga el CSV oficial, lo cachea y expone una *facade* y comandos.
 
 ```php
@@ -86,6 +86,61 @@ $checker->isBlacklisted('AAA010101AA1');
 
 Para una fuente propia (una tabla, un servicio), implementa la interfaz
 `Listado` y pásala al `Checker`.
+
+## Actualización, frescura y fallos de la fuente
+
+El núcleo requiere PHP 8.2+ y **ext-mbstring**. Instala/habilita esa extensión
+antes de actualizar; Composer valida el requisito también sin dependencias de
+desarrollo. El parser acepta UTF-8 y convierte entradas Windows-1252 a UTF-8.
+
+La URL predeterminada usa el listado HTTPS enlazado en
+[Datos Abiertos del SAT](https://www.sat.gob.mx/minisitio/DatosAbiertos/contribuyentes_publicados.html).
+El 20 de diciembre de 2026 se verificó el enlace con una solicitud HEAD que
+respondió HTTP 200; esa comprobación no garantiza disponibilidad futura ni la
+fecha de los datos. Si publicaste la configuración antes, actualiza `SAT_69B_URL`
+o el valor local: no se sobrescribe tu configuración. Las fuentes personalizadas
+también deben usar HTTPS y no pueden redirigir a HTTP. Se mantiene la verificación
+normal de certificados.
+
+`CsvParser::parse()` distingue un CSV vacío válido (encabezados RFC/Situación sin
+filas, devuelve `[]`) de un documento inválido (HTML, encabezados incompletos o
+filas sin RFC/situación reconocida, lanza `InvalidListadoException`). Ya no
+omite filas inválidas silenciosamente. Por defecto el puente Laravel rechaza
+reemplazar una lista con cero registros; `sat-69b.allow_empty = true` permite
+explícitamente ese resultado para fuentes que lo necesiten.
+
+El cache guarda un único snapshot con `format`, `fetched_at` y `entries`. El TTL
+controla su **frescura**, también en procesos persistentes; el último snapshot
+válido se conserva en el cache después del TTL para diagnóstico/recuperación.
+Una consulta con datos vencidos intenta actualizar y **lanza una excepción** si
+no puede obtener una lista válida. No convierte el fallo en `false`, ni presenta
+el snapshot vencido como datos actuales. Un refresco fallido conserva la versión
+anterior; no hay garantía frente a expulsión del cache o pérdida del backend.
+
+Tras actualizar, ejecuta `php artisan sat69b:sync` antes de reanudar consultas.
+El formato anterior no tenía una fecha confiable: se descarga de nuevo en su
+primer uso y solo se reemplaza después de validar la descarga. Los errores del
+parser ahora son explícitos; ajusta consumidores que dependían de obtener `[]`
+para cualquier contenido.
+
+```php
+use Webrek\Sat69b\Laravel\Facades\Sat69b;
+
+// Después de una consulta o de un intento de sincronización en esta instancia:
+$status = Sat69b::syncStatus();
+$status?->fetchedAt;     // instante de descarga validada; no fecha de publicación SAT
+$status?->lastAttemptAt;
+$status?->stale;
+$status?->lastError;     // clase de la excepción del último intento fallido
+$status?->count;         // filas de la última versión validada cargada
+```
+
+Los diagnósticos no hacen una descarga. `lastError` describe la instancia actual,
+no un registro persistente de errores entre workers; registra las excepciones y
+supervisa el resultado de `sat69b:sync` para observabilidad centralizada.
+`syncStatus()` es `null` para implementaciones de `Listado` que no implementan la
+interfaz opcional `ObservableListado`. Un cache compartido permite que un worker
+lea la versión actualizada por otro cuando debe revalidar su copia local.
 
 ## Pruebas
 
